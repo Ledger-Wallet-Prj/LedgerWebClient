@@ -13,7 +13,13 @@ import { createSession } from '$lib/server/auth/sessions/OAuthFlowSession';
  * @param cookies - SvelteKit's cookie interface used to persist the OAuth transaction session.
  * @throws {Redirect} Always throws a SvelteKit redirect to authorization endpoint.
  */
-export function startAuthorizationRedirect({ cookies }: { cookies: Cookies }): never {
+export function startAuthorizationRedirect({
+	cookies,
+	prompt
+}: {
+	cookies: Cookies;
+	prompt?: string;
+}): never {
 	const { codeVerifier, codeChallenge, state, nonce } = generateOAuthParams();
 
 	// Store OAuth transaction data server-side.
@@ -34,5 +40,10 @@ export function startAuthorizationRedirect({ cookies }: { cookies: Cookies }): n
 		code_challenge_method: 'S256'
 	});
 
-	throw redirect(302, `${env.AUTH_SERVER_URL}/realms/${env.KEYCLOAK_REALM}/protocol/openid-connect/auth?${authParams.toString()}`);
+	if (prompt) authParams.set('prompt', prompt);
+
+	throw redirect(
+		302,
+		`${env.AUTH_SERVER_URL}/realms/${env.KEYCLOAK_REALM}/protocol/openid-connect/auth?${authParams.toString()}`
+	);
 }

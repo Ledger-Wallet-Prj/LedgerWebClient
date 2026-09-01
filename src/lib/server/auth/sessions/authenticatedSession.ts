@@ -2,7 +2,7 @@ import type { Cookies } from '@sveltejs/kit';
 import crypto from 'node:crypto';
 
 // Represents an authenticated user's server-side session.
-interface AuthenticatedSession {
+export interface AuthenticatedSession {
 	sub: string;
 	email?: string;
 	name?: string;
