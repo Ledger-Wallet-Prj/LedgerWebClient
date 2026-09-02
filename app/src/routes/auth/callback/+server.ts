@@ -2,11 +2,13 @@ import type { RequestHandler } from './$types';
 import { error, redirect } from '@sveltejs/kit';
 import { env } from '$env/dynamic/private';
 
-import { deleteOAuthSession, getOAuthSession } from '$lib/server/auth/sessions/OAuthFlowSession';
+import {
+	getOAuthTransactionSession,
+	deleteOAuthTransactionSession
+} from '$lib/server/auth/sessions/oauth-transaction-session';
 import { createAuthenticatedSession } from '$lib/server/auth/sessions/authenticatedSession';
 import { exchangeAuthorizationCode } from '$lib/server/auth/token-exchange';
 import { validateIdToken } from '$lib/server/auth/id-token-validation';
-
 
 export const GET: RequestHandler = async ({ url, cookies }) => {
 	const authorizationCode = url.searchParams.get('code');
@@ -21,7 +23,7 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 	if (!authorizationCode || !returnedState) throw error(400, 'Missing authorization code or state');
 
 	// Retrieve OAuth transaction data stored by /auth/login.
-	const OAuthSession = getOAuthSession(cookies);
+	const OAuthSession = await getOAuthTransactionSession(cookies);
 
 	if (!OAuthSession) throw error(400, 'OAuth session has expired or is invalid');
 
@@ -32,11 +34,7 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 	 */
 	if (returnedState !== OAuthSession.state) throw error(400, 'Invalid OAuth state');
 
-	// Mix-up attack protection (RFC 9207) — confirms this authorization
-	// response actually came from the auth server we sent the user to,
-	// not an attacker-controlled server the client got confused with.
-	// Compare origins rather than raw strings since a trailing slash
-	// difference (https://host vs https://host/) shouldn't fail this.
+	// Confirm this authorization response actually came from the auth server we sent the user.
 	if (!iss || new URL(iss).origin !== new URL(env.AUTH_SERVER_URL).origin)
 		throw error(400, 'Issuer mismatch');
 
@@ -46,7 +44,10 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 	 * The code_verifier proves that this callback belongs
 	 * to the browser that initiated the authorization request.
 	 */
-	const tokens = await exchangeAuthorizationCode({ authorizationCode, pkceCodeVerifier: OAuthSession.codeVerifier });
+	const tokens = await exchangeAuthorizationCode({
+		authorizationCode,
+		pkceCodeVerifier: OAuthSession.codeVerifier
+	});
 
 	/*
 	 * Validate the ID token.
@@ -65,13 +66,13 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 	});
 
 	// OAuth transaction is no longer needed.
-	deleteOAuthSession(cookies);
+	await deleteOAuthTransactionSession(cookies);
 
-	/* 
-	* Create YOUR application's authenticated session. 
-	* 
-	* The browser receives only your session cookie. 
-	* Keycloak tokens remain server-side. */ 
+	/*
+	 * Create YOUR application's authenticated session.
+	 *
+	 * The browser receives only your session cookie.
+	 * Keycloak tokens remain server-side. */
 	createAuthenticatedSession(cookies, {
 		sub: claims.sub,
 		email: claims.email,
@@ -80,6 +81,6 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 		refreshToken: tokens.refresh_token,
 		expiresIn: tokens.expires_in
 	});
-	
+
 	throw redirect(303, '/');
 };

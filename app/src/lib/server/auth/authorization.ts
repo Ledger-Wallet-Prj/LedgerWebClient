@@ -2,7 +2,7 @@ import { redirect, type Cookies } from '@sveltejs/kit';
 import { env } from '$env/dynamic/private';
 
 import { generateOAuthParams } from '$lib/server/auth/pkce-generation';
-import { createSession } from '$lib/server/auth/sessions/OAuthFlowSession';
+import { createOAuthTransactionSession } from '$lib/server/auth/sessions/oauth-transaction-session';
 
 /**
  * Starts the OAuth 2.0 authorization flow.
@@ -13,18 +13,18 @@ import { createSession } from '$lib/server/auth/sessions/OAuthFlowSession';
  * @param cookies - SvelteKit's cookie interface used to persist the OAuth transaction session.
  * @throws {Redirect} Always throws a SvelteKit redirect to authorization endpoint.
  */
-export function startAuthorizationRedirect({
+export async function startAuthorizationRedirect({
 	cookies,
 	prompt
 }: {
 	cookies: Cookies;
 	prompt?: string;
-}): never {
+}): Promise<never> {
 	const { codeVerifier, codeChallenge, state, nonce } = generateOAuthParams();
 
 	// Store OAuth transaction data server-side.
 	//! Do NOT put the code_verifier in the authorization URL.
-	createSession(cookies, { codeVerifier, state, nonce });
+	await createOAuthTransactionSession(cookies, { codeVerifier, state, nonce });
 
 	const authParams = new URLSearchParams({
 		response_type: 'code',
