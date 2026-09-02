@@ -1,0 +1,13 @@
+services:
+  ledger-app:
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+    image: sveltekit-bun-app:latest
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    environment:
+      - NODE_ENV=production
