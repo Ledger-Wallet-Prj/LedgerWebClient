@@ -4,6 +4,9 @@ import { env } from '$env/dynamic/private';
 import { generateOAuthParams } from '$lib/server/auth/pkce-generation';
 import { createOAuthTransactionSession } from '$lib/server/auth/sessions/oauth-transaction-session';
 
+
+type AuthorizationPrompt = 'login' | 'create' | 'none' | 'select_account';
+
 /**
  * Starts the OAuth 2.0 authorization flow.
  *
@@ -18,7 +21,7 @@ export async function startAuthorizationRedirect({
 	prompt
 }: {
 	cookies: Cookies;
-	prompt?: string;
+	prompt?: AuthorizationPrompt;
 }): Promise<never> {
 	const { codeVerifier, codeChallenge, state, nonce } = generateOAuthParams();
 

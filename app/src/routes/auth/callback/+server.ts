@@ -73,7 +73,7 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 	 *
 	 * The browser receives only your session cookie.
 	 * Keycloak tokens remain server-side. */
-	createAuthenticatedSession(cookies, {
+	await createAuthenticatedSession(cookies, {
 		sub: claims.sub,
 		email: claims.email,
 		name: claims.name,

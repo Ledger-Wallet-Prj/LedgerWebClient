@@ -1,24 +1,24 @@
 services:
-  ledger-app:
-    build:
-      context: ./app
-      dockerfile: Dockerfile
-    image: sveltekit-bun-app:latest
-    restart: unless-stopped
-    ports:
-      - "3000:3000"
-    env_file:
-      - .env.container
-    environment:
-      - NODE_ENV=production
-    networks:
-      - app-network
+  # ledger-app:
+  #   build:
+  #     context: ./app
+  #     dockerfile: Dockerfile
+  #   image: sveltekit-bun-app:latest
+  #   restart: unless-stopped
+  #   ports:
+  #     - "3000:3000"
+  #   env_file:
+  #     - .env.container
+  #   environment:
+  #     - NODE_ENV=production
+  #   networks:
+  #     - app-network
 
   redis:
     image: docker.io/library/redis:8-alpine
     container_name: redis
-    # ports:
-    # - "6379:6379"
+    ports:
+    - "6379:6379"
     volumes:
       - redis-data:/data
       - ./redis.conf:/usr/local/etc/redis/redis.conf:ro

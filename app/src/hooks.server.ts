@@ -5,7 +5,7 @@ import { startAuthorizationRedirect } from '$lib/server/auth/authorization';
 
 export const handle: Handle = async ({ event, resolve }) => {
 	// Load the authenticated session from the server-side session store.
-	const session = getAuthenticatedSession(event.cookies);
+	const session = await getAuthenticatedSession(event.cookies);
 
 	event.locals.session = session;
 
