@@ -1,10 +1,28 @@
-<main class="wrap">
-	<p>Continue to your account</p>
+<script lang="ts">
+	import type { PageProps } from './$types';
 
-	<div class="actions">
-		<a href="/auth/login" data-sveltekit-reload> Log in </a>
-		<a href="/auth/signup/customer" data-sveltekit-reload> Sign up </a>
-	</div>
+	let { data }: PageProps = $props();
+</script>
+
+<main class="wrap">
+	{#if data.user}
+		<p>Signed in as {data.user.name ?? data.user.email}</p>
+
+		<div class="actions">
+			<a href="/account/me">My account</a>
+
+			<form method="POST" action="/auth/logout" data-sveltekit-reload>
+				<button type="submit">Sign out</button>
+			</form>
+		</div>
+	{:else}
+		<p>Continue to your account</p>
+
+		<div class="actions">
+			<a href="/auth/login" data-sveltekit-reload> Log in </a>
+			<a href="/auth/signup/customer" data-sveltekit-reload> Sign up </a>
+		</div>
+	{/if}
 </main>
 
 <style>
@@ -24,12 +42,16 @@
 		margin-top: 1.5rem;
 	}
 
-	.actions a {
+	.actions a,
+	.actions button {
 		padding: 0.6rem 1.2rem;
 		border-radius: 0.4rem;
 		text-decoration: none;
 		border: 1px solid #ccc;
 		color: #111;
+		background: #fff;
+		font: inherit;
+		cursor: pointer;
 	}
 
 	.actions a:first-child {

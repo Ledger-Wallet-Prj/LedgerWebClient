@@ -18,16 +18,18 @@ type AuthorizationPrompt = 'login' | 'create' | 'none' | 'select_account';
  */
 export async function startAuthorizationRedirect({
 	cookies,
-	prompt
+	prompt,
+	returnTo
 }: {
 	cookies: Cookies;
 	prompt?: AuthorizationPrompt;
+	returnTo?: string;
 }): Promise<never> {
 	const { codeVerifier, codeChallenge, state, nonce } = generateOAuthParams();
 
 	// Store OAuth transaction data server-side.
 	//! Do NOT put the code_verifier in the authorization URL.
-	await createOAuthTransactionSession(cookies, { codeVerifier, state, nonce });
+	await createOAuthTransactionSession(cookies, { codeVerifier, state, nonce, returnTo });
 
 	const authParams = new URLSearchParams({
 		response_type: 'code',

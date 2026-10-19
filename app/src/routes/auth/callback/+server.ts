@@ -65,6 +65,8 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 		expectedNonce: OAuthSession.nonce
 	});
 
+	const returnTo = OAuthSession.returnTo;
+
 	// OAuth transaction is no longer needed.
 	await deleteOAuthTransactionSession(cookies);
 
@@ -77,10 +79,16 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 		sub: claims.sub,
 		email: claims.email,
 		name: claims.name,
+
 		accessToken: tokens.access_token,
 		refreshToken: tokens.refresh_token,
-		expiresIn: tokens.expires_in
+		idToken: tokens.id_token,
+		
+		expiresIn: tokens.expires_in,
+		refreshExpiresIn: tokens.refresh_expires_in
 	});
 
-	throw redirect(303, '/');
-};
+	// Only allow same-site relative paths, to avoid an open redirect.
+	const safeReturnTo = returnTo && returnTo.startsWith('/') && !returnTo.startsWith('//') ? returnTo : '/';
+
+	throw redirect(303, safeReturnTo);};

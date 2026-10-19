@@ -9,6 +9,7 @@ interface OAuthTransactionSession {
 	codeVerifier: string;
 	state: string;
 	nonce: string;
+	returnTo?: string;
 	createdAt: number;
 }
 

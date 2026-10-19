@@ -68,3 +68,32 @@ export async function exchangeAuthorizationCode({
 
 	return tokenResponseData;
 }
+
+
+/**
+ * Uses a refresh token to obtain a new access token.
+ * Returns null if Keycloak rejects it (expired, revoked, SSO session ended) or is unreachable.
+ */
+export async function refreshAccessToken(refreshToken: string): Promise<TokenResponse | null> {
+	const keycloakTokenEndpoint = `${env.AUTH_SERVER_URL}/realms/${env.KEYCLOAK_REALM}/protocol/openid-connect/token`;
+
+	try {
+		const res = await fetch(keycloakTokenEndpoint, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+			body: new URLSearchParams({
+				grant_type: 'refresh_token',
+				client_id: env.CLIENT_ID,
+				client_secret: env.CLIENT_SECRET,
+				refresh_token: refreshToken
+			})
+		});
+
+		if (!res.ok) return null;
+
+		const data = (await res.json()) as TokenResponse;
+		return data.access_token ? data : null;
+	} catch {
+		return null;
+	}
+}
